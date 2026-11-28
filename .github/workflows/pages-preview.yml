@@ -41,11 +41,8 @@ jobs:
       - name: Upload preview artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          name: github-pages-preview-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/preview-site
 
       - name: Deploy preview
         id: deploy
         uses: actions/deploy-pages@v5
-        with:
-          artifact_name: github-pages-preview-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
