@@ -75,7 +75,7 @@ jobs:
           print(f'Built {len(files)} files into devflow-build.zip')
           PY
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: devflow-build
           path: devflow-build.zip
@@ -107,7 +107,7 @@ jobs:
           name: devflow-build
           path: build-artifact
       - name: Publish verified artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: devflow-verified-build
           path: build-artifact/devflow-build.zip
