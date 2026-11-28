@@ -1,0 +1,14 @@
+{
+  "name": "@hasu12597-crypto/devflow",
+  "version": "1.0.0",
+  "description": "DevFlow developer productivity tooling",
+  "private": false,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "audit": "npm audit --audit-level=high"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}
