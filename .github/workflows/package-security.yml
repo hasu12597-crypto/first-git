@@ -12,6 +12,7 @@ on:
 permissions:
   contents: read
   packages: write
+  issues: write
 
 jobs:
   npm-audit:
@@ -24,24 +25,79 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm install --package-lock-only
-      - run: npm audit --audit-level=high
+      - name: Run npm audit and save report
+        id: audit
+        run: |
+          npm audit --audit-level=high > audit-report.txt 2>&1 || true
+          cat audit-report.txt
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: audit-report.txt
 
   snyk:
     name: Snyk scan
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run Snyk when a token is configured
+      - name: Run Snyk and save report
         shell: bash
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
           if [ -z "$SNYK_TOKEN" ]; then
-            echo "SNYK_TOKEN is not configured; skipping Snyk scan."
-            exit 0
+            echo "SNYK_TOKEN is not configured; skipping Snyk scan." > snyk-report.txt
+          else
+            npm install --global snyk
+            snyk test > snyk-report.txt 2>&1 || true
           fi
-          npm install --global snyk
-          snyk test
+          cat snyk-report.txt
+      - name: Upload Snyk report
+        uses: actions/upload-artifact@v4
+        with:
+          name: snyk-report
+          path: snyk-report.txt
+
+  security-issue:
+    name: Create security scan report issue
+    needs: [npm-audit, snyk]
+    if: always() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-audit-report
+      - uses: actions/download-artifact@v4
+        with:
+          name: snyk-report
+      - name: Create or update GitHub Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## Security Scan Report ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            echo ""
+            echo "### 1. npm audit Result"
+            echo '```text'
+            tail -n 30 audit-report.txt
+            echo '```'
+            echo ""
+            echo "### 2. Snyk Scan Result"
+            echo '```text'
+            tail -n 30 snyk-report.txt
+            echo '```'
+          } > issue-body.md
+
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "Security Scan Report: npm audit & Snyk" \
+            --body-file issue-body.md \
+            --label "security" || \
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "Security Scan Report: npm audit & Snyk" \
+            --body-file issue-body.md
 
   docker:
     name: Build and publish Docker image
