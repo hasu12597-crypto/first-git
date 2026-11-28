@@ -1,0 +1,48 @@
+name: GitHub Pages PR Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  pull-requests: write
+
+concurrency:
+  group: pages-preview-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Deploy PR preview
+    runs-on: ubuntu-latest
+    environment:
+      name: pr-preview-${{ github.event.pull_request.number }}
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v4
+
+      - name: Prepare preview site
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/preview-site"
+          cp index.html "${RUNNER_TEMP}/preview-site/"
+          for file in dashboard.html metrics.json weekly-report.md; do
+            [ -f "$file" ] && cp "$file" "${RUNNER_TEMP}/preview-site/"
+          done
+
+      - name: Upload preview artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/preview-site
+
+      - name: Deploy preview
+        id: deploy
+        uses: actions/deploy-pages@v4
