@@ -31,7 +31,7 @@ jobs:
           npm audit --audit-level=high > audit-report.txt 2>&1 || true
           cat audit-report.txt
       - name: Upload audit report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: npm-audit-report
           path: audit-report.txt
@@ -40,7 +40,7 @@ jobs:
     name: Snyk scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run Snyk and save report
         shell: bash
         env:
@@ -54,7 +54,7 @@ jobs:
           fi
           cat snyk-report.txt
       - name: Upload Snyk report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: snyk-report
           path: snyk-report.txt
@@ -65,10 +65,10 @@ jobs:
     if: always() && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: npm-audit-report
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: snyk-report
       - name: Create or update GitHub Issue
