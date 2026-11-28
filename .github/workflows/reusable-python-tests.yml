@@ -57,5 +57,5 @@ jobs:
 
       - name: Run unit tests
         run: |
-          python -m coverage run --source=feature_flags.py -m unittest discover -s tests -v
+          python -m coverage run --source=feature_flags -m unittest discover -s tests -v
           python -m coverage report --include='feature_flags.py' --fail-under=80
