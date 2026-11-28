@@ -56,4 +56,6 @@ jobs:
         run: python -m ruff check metrics.py tests --select E9,F63,F7,F82
 
       - name: Run unit tests
-        run: python -m unittest discover -s tests -v
+        run: |
+          python -m coverage run --source=feature_flags -m unittest discover -s tests -v
+          python -m coverage report --include='feature_flags.py' --fail-under=80
