@@ -1,0 +1,11 @@
+{
+  "simulation": true,
+  "period": "2 weeks",
+  "personas": 10,
+  "variants": {
+    "A": {"exposures": 100, "conversions": 61, "conversion_rate": 0.61, "avg_dwell_seconds": 43, "error_rate": 0.05},
+    "B": {"exposures": 100, "conversions": 71, "conversion_rate": 0.71, "avg_dwell_seconds": 38.5, "error_rate": 0.02}
+  },
+  "decision": "Persevere",
+  "note": "LLM-generated personas and simulated metrics; not real user research."
+}
